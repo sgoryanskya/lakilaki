@@ -58,14 +58,9 @@ def bag(w,h,t,col,decals,loc,rot,cord):
     put(e,loc,(0,0,rot)); return e
 def bags():
     sky(s=.6); v=sun(-50,33,4.8); p=plaster('#F9D3BF','bg',.6,.03); plane(60,60,p,(0,0,0)); plane(60,40,p,(0,5.2,10),(90,0,0))
-    cord=pm('cord','#FFFCF9',rough=.9,bump=(60,.6,.02)); ti=pm('tis','#FFFCF9',rough=.8,sss=.2)
+    cord=pm('cord','#FFFCF9',rough=.9,bump=(60,.6,.02))
     bag(3.5,4.5,1.5,'#FFFCF9',[('logo-ink',0,2.15,2.5)],(-1.1,.6,0),14,cord)
     bag(2.3,2.9,1.05,'#4B2F24',[('fl-peach',0,1.35,1.15)],(1.95,-1.0,0),-16,cord)
-    rg=np.random.default_rng(4)
-    for (x,y,z,r,s) in((-1.1,.6,4.45,14,1.0),(1.95,-1.0,2.85,-16,.66)):
-        for k in range(7):
-            a=rg.uniform(-1,1); q=mesh('t',[(-.5,0,-.5),(.45,.08,-.5),(.62,-.1,.25),(.1,.1,.62),(-.55,.05,.3)],[(0,1,2),(0,2,3),(0,3,4)],ti,smooth=False); so=q.modifiers.new('s','SUBSURF'); so.levels=so.render_levels=3; so.subdivision_type='SIMPLE'
-            put(q,(x+a*1.0*s,y+a*.25*s+rg.uniform(-.25,.25)*s,z),(rg.uniform(-22,22),rg.uniform(-22,22),r+rg.uniform(-35,35)),s)
     palm(Vector((-7,5.2,1))+v*9,v,8,seed=6,ang=-18)
     cam((.2,-19,3.7),(.35,0,2.65),66); go('bags',1500,1800,90,.02)
 def care():  # уход: флакон, баночка, свеча

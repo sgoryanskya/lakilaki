@@ -32,7 +32,7 @@ page=f'''<!DOCTYPE html>
 <div class="form__i form__i--c"><div class="rv">{"".join(f'<i style="--c:{h};--h:{x};--k:{k}"></i>' for k,(n,h,x) in enumerate(C))}</div><p>{T('Крем, персик и какао. Тёплые, как свет в комнате, где вас ждут.')}</p></div></section>
 {cap('Отношение, которое можно потрогать','Гость встречает бренд раньше, чем мастера: у двери, за чашкой кофе, с пакетом в руках.')}
 <section class="p mos">{fig('r-sign','У двери','n')}{fig('r-cup','За кофе','w')}{fig('r-flat','У мастера','w')}{fig('r-bags','С собой','n')}{fig('r-care','На полке','t')}{fig('m-cards','На память','t')}{fig('m-aframe','На улице','t')}{fig('m-cert','В подарок','h')}{fig('m-book-open','На ресепшене','q')}{fig('m-qr','После визита','q')}</section>
-{cap('Живые лица','Тёплый свет, настоящая кожа и характер. Фото с людьми и ролик создала Анжелика с помощью нейросетей.')}
+{cap('Лица бренда','Тёплый свет, естественная кожа и характер. Фото с людьми и ролик создала Анжелика с помощью нейросетей.')}
 <section class="p ph"><div>{img('p-pink-2')}</div><div><video src="girl.mp4" poster="img/p-hero-poster.webp" muted loop playsinline preload="metadata"></video></div><div>{img('p-care-2')}</div></section>
 {cap('Сайт продолжает разговор','Выбрать услугу, увидеть цену, записаться. Остальное не отвлекает.')}
 <section class="p full">{img('r-laptop','Сайт на ноутбуке')}</section><section class="p full">{img('r-phones','Сайт на телефоне: услуги, первый экран, цены')}</section>
