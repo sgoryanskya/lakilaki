@@ -23,15 +23,30 @@ function pick(id,focus){
 tabs.forEach((t,i)=>{t.onclick=()=>{pick(t.dataset.id);const s=$('.pr'),y=s.getBoundingClientRect().top,h=$('.top').offsetHeight;if(y<h-4)small()?go(s,true):go($('#price'))};
   t.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();pick(tabs[(i+d+tabs.length)%tabs.length].dataset.id,true)}}});
 if(matchMedia('(max-width:860px)').matches)$$('.price').forEach(p=>$$('.grp',p).forEach((g,i)=>{if(i&&$$('.item',p).length>9)g.open=false}));
-/* лента: едет сама, можно листать пальцем или мышью */
-const belt=$('.belt');[...belt.children].forEach(c=>{const k=c.cloneNode(true);k.setAttribute('aria-hidden','true');$('img',k).alt='';belt.append(k)});
-let pos=0,hold=0,vis=false,last=0;const half=()=>belt.children[belt.children.length/2].offsetLeft-belt.children[0].offsetLeft;
-new IntersectionObserver(([e])=>{vis=e.isIntersecting;if(vis&&!calm){last=0;requestAnimationFrame(run)}}).observe(belt);
-function run(t){if(!vis)return;const dt=last?Math.min(t-last,50):0;last=t;if(t>hold){pos+=dt*.035;if(pos>=half())pos-=half();belt.scrollLeft=pos}else{const h=half();if(belt.scrollLeft>=h)belt.scrollLeft-=h;pos=belt.scrollLeft}requestAnimationFrame(run)}
-const pause=(ms=1800)=>hold=performance.now()+ms;['touchstart','touchmove','wheel'].forEach(n=>belt.addEventListener(n,()=>pause(),{passive:true}));
-belt.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hold=Infinity});belt.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')pause(300)});
-let dx=null;belt.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dx=e.clientX+belt.scrollLeft;belt.setPointerCapture(e.pointerId);belt.classList.add('drag')}});
-belt.addEventListener('pointermove',e=>{if(dx!==null)belt.scrollLeft=dx-e.clientX});['pointerup','pointercancel'].forEach(n=>belt.addEventListener(n,()=>{dx=null;belt.classList.remove('drag')}));
+/* первый экран: пять кадров, смена каждые 3 секунды; следующий кадр показываем только загруженным */
+const cp=$('.cover__p');
+if(!calm)addEventListener('load',()=>{
+  cp.append($('template',cp).content);const ps=$$('picture',cp),ok=p=>{const i=$('img',p);return i.complete&&i.naturalWidth};let k=0,seen=true;
+  new IntersectionObserver(([e])=>seen=e.isIntersecting).observe(cp);
+  setInterval(()=>{const n=ps[(k+1)%ps.length];if(!seen||document.hidden||!ok(n))return;ps.forEach(p=>p.classList.remove('was','new'));ps[k].classList.replace('on','was');n.classList.add('on','new');k=(k+1)%ps.length},3000);
+});
+/* лента: движется непрерывно и не останавливается от прокрутки страницы; можно тянуть пальцем или мышью */
+const belt=$('.belt'),tr=$('.belt__t');
+if(!calm&&tr.animate){
+  belt.classList.add('live');[...tr.children].forEach(c=>{const k=c.cloneNode(true);k.setAttribute('aria-hidden','true');$('img',k).alt='';tr.append(k)});
+  const PX=.042;let half=0,an=null,x0=null,xp=0,tp=0,sp=0,glide=0;
+  const fit=()=>{const h=tr.scrollWidth/2;if(!h||h===half)return;const p=an?an.effect.getComputedTiming().progress||0:0;an&&an.cancel();half=h;an=tr.animate({transform:['translate3d(0,0,0)',`translate3d(${-h}px,0,0)`]},{duration:h/PX,iterations:Infinity});an.currentTime=p*h/PX};
+  fit();addEventListener('resize',fit);
+  const shift=px=>{const d=half/PX;an.currentTime=(((an.currentTime||0)+px/PX)%d+d)%d};
+  new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;$$('img',tr).forEach(i=>i.loading='eager')},{rootMargin:'1200px'}).observe(belt);
+  new IntersectionObserver(([e])=>{if(x0===null)e.isIntersecting?an.play():an.pause()}).observe(belt);
+  belt.addEventListener('pointerdown',e=>{if(e.button)return;x0=xp=e.clientX;tp=e.timeStamp;sp=0;cancelAnimationFrame(glide);an.pause();belt.setPointerCapture(e.pointerId);belt.classList.add('drag')});
+  belt.addEventListener('pointermove',e=>{if(x0===null)return;const d=xp-e.clientX,t=Math.max(1,e.timeStamp-tp);shift(d);sp=sp*.6+d/t*.4;xp=e.clientX;tp=e.timeStamp});
+  const drop=e=>{if(x0===null)return;x0=null;belt.classList.remove('drag');if(e.timeStamp-tp>90)sp=0;let l=performance.now();
+    (function f(t=l){const dt=Math.min(40,Math.max(0,t-l));l=t;sp=PX+(sp-PX)*Math.pow(.995,dt);if(Math.abs(sp-PX)<.012){an.play();return}shift(sp*dt);glide=requestAnimationFrame(f)})()};
+  ['pointerup','pointercancel'].forEach(n=>belt.addEventListener(n,drop));
+  belt.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();shift(e.deltaX)}},{passive:false});
+}
 /* отзывы */
 const rail=$('.rail'),[prev,next]=$$('.sq');
 const step=d=>{const x=rail.scrollLeft,b=rail.children[0].offsetLeft,ps=[...rail.children].map(c=>c.offsetLeft-b),to=d>0?ps.find(p=>p>x+8):ps.filter(p=>p<x-8).pop();rail.scrollTo({left:to??(d>0?rail.scrollWidth:0),behavior:'smooth'})};
