@@ -7,7 +7,7 @@ def put(src,n,w,q=84,box=None):
     if box: im=im.crop(box)
     if im.width>w: im=im.resize((w,round(im.height*w/im.width)),Image.LANCZOS)
     im.save(O+n+'.webp',quality=q,method=6)
-for k in ('m-cards','m-cert','m-book','m-book-open','m-aframe','m-qr','m-story-light','m-story-dark','m-ba-cards','m-master-l','p-pink-2','p-care-2','p-wine-5','p-milk-1','n-honey','n-brow-sun','p-winter-2','n-lash-1','p-hero-poster','p-lips-1'): put(L+k+'.webp',k,1400)
+for k in ('m-cards','m-cert','m-book','m-book-open','m-aframe','m-qr','m-story-light','m-story-dark','m-ba-cards','m-master-l','p-pink-2','p-care-2','p-wine-5','p-milk-1','n-hair-comb','n-brow-sun','p-winter-2','n-lash-1','p-hero-poster','p-lips-1'): put(L+k+'.webp',k,1400)
 for k in ('manikyur','kofe','kosmetologiya','strizhki','massazh','otzyvy','pedikyur','okrashivanie','brovi-resnicy','spa','depilyaciya','storis'): put(L+f'ill-{k}.webp','ill-'+k,640,88)
 put('../site/img/hero-1m.webp','cover',960)
 put(C+'t-d.png','scroll-d',1800,80); put(C+'t-m.png','scroll-m',780,82)
