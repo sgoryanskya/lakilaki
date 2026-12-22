@@ -1,6 +1,7 @@
 # готовит картинки сайта: python3 assets.py <папка с картинками хаба> <папка с картинками Тильды> <ролик>
 import sys,glob,os,subprocess
 from PIL import Image
+from hero import tone
 L,S,V=sys.argv[1:4]; O='../site/img/'
 def put(src,n,w,q=82,box=None):
     im=Image.open(src)
@@ -8,7 +9,7 @@ def put(src,n,w,q=82,box=None):
     if im.width>w: im=im.resize((w,round(im.height*w/im.width)),Image.LANCZOS)
     im.save(O+n+'.webp',quality=q,method=6)
 # обложка на телефоне: портреты
-put(L+'p-retro-6.webp','hero-1m',900); put(L+'p-pink-2.webp','hero-2m',900)
+tone(Image.open(L+'p-retro-6.webp')).save(O+'hero-1m.webp',quality=84,method=6); put(L+'p-pink-2.webp','hero-2m',900)
 # плитки услуг
 for n,k in dict(manikyur='p-milk-1',pedikyur='n-foam',resnicy='n-lash-1',volosy='n-hair-blond',brovi='n-brow-sun',depilyaciya='b-wax',massazh='b-massage',permanent='perm-lips').items(): put(L+k+'.webp','s-'+n,1000)
 # лента
