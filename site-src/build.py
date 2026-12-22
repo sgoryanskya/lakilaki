@@ -53,7 +53,7 @@ YM='https://yandex.ru/maps/org/laki_laki/65944339465/?ll=36.861191%2C55.728809&a
 ARR=lambda d:f'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{d}"/></svg>'
 NAV='<a href="#service">Услуги</a><a href="#price">Цены</a><a href="#about">О студии</a><a href="#reviews">Отзывы</a><a href="#contact">Контакты</a>'
 SOC='<a class="{c}" href="https://t.me/zvencitynails" target="_blank" rel="noopener">Telegram</a><a class="{c}" href="https://www.instagram.com/lakilakiclub/" target="_blank" rel="noopener">Instagram</a>'
-def pic(k,w,h): return f'<picture><source media="(max-width:860px)" srcset="img/hero-{k}m.webp"><img src="img/hero-{k}.webp" alt="" width="2400" height="1300"{" fetchpriority=high" if k==1 else ""}></picture>'
+def pic(k): return f'<picture{" class=on" if k==1 else ""}><source media="(max-width:860px)" srcset="img/hero-{k}m.webp"><img src="img/hero-{k}.webp" alt="" width="2400" height="1300" fetchpriority="{"high" if k==1 else "low"}"></picture>'
 CARE=[('ill-name','Знаем вас по имени','Помним любимый оттенок, форму ногтей и пожелания с прошлого визита.'),
 ('ill-cup','Угощаем кофе','Чай, кофе, вода и сладости, пока мастер работает. Можно включить любимое кино.'),
 ('ill-spa','Всё за один визит','Маникюр, педикюр, брови или ресницы можно совместить в одной записи.')]
@@ -72,13 +72,13 @@ page=f'''<!DOCTYPE html>
 <div class="top__info">Звенигород, ул. Московская 38<span>10.00–22.00</span></div>{book('Записаться онлайн')}
 <button class="burger" aria-label="Меню" aria-expanded="false"><i></i><i></i></button></div></header>
 <main id="top">
-<section class="hero"><div class="cover"><div class="cover__p">{pic(1,0,0)}{pic(2,0,0)}</div><div class="cover__fl">{FL}</div>
+<section class="hero"><div class="cover"><div class="cover__p">{pic(1)}<template>{"".join(pic(k) for k in range(2,6))}</template></div><div class="cover__fl">{FL}</div>
 <div class="cover__t"><h1>Студия красоты в&nbsp;Звенигороде</h1><p class="lead">{T('Маникюр, волосы, брови, ресницы и массаж в одном месте')}</p><div class="act">{book()}<a class="btn btn--w" href="#service">Услуги и цены</a></div></div></div></section>
 <section class="sec wrap" id="service"><div class="head"><h2 class="rv">Услуги</h2></div><div class="tiles">{tiles()}</div></section>
 <section class="sec wrap" id="price"><div class="head"><h2 class="rv">Цены</h2></div><div class="pr"><div class="tabs" role="tablist" aria-label="Направления">{tabs()}</div><div class="sheet">{price()}</div></div></section>
 <section class="sec" id="about"><div class="wrap"><div class="care__h"><h2 class="rv">Место, куда хочется возвращаться</h2><p class="lead rv" style="--i:1">{T('Сюда приходят за красивым результатом, а возвращаются за отношением. Здесь можно замедлиться, выдохнуть и посвятить пару часов себе.')}</p></div>
 <div class="care__g">{"".join(f'<article class="care rv" style="--i:{k}"><h3>{T(h)}</h3><p>{T(t)}</p><img src="img/{i}.webp" alt="" width="900" height="900" loading="lazy"></article>' for k,(i,h,t) in enumerate(CARE))}</div></div></section>
-<section class="mood" aria-label="Атмосфера"><div class="belt" role="region" aria-label="Фотографии">{"".join(f'<div><img src="img/g-{i+1}.webp" alt="{a}" width="690" height="920" loading="lazy" draggable="false"></div>' for i,a in enumerate(G))}</div></section>
+<section class="mood" aria-label="Атмосфера"><div class="belt" role="region" aria-label="Фотографии"><div class="belt__t">{"".join(f'<div><img src="img/g-{i+1}.webp" alt="{a}" width="690" height="920" loading="lazy" draggable="false"></div>' for i,a in enumerate(G))}</div></div></section>
 <section class="sec wrap perks" aria-label="Кэшбэк и сертификат"><div class="perk perk--a rv">{FL}<strong>5%</strong><div><h3>Возвращаем с&nbsp;каждого визита</h3><p>{T('Кэшбэк не сгорает и копится, пока вам удобно. Им оплачивается до 30% суммы визита на любую процедуру студии.')}</p></div></div>
 <div class="perk perk--b rv" style="--i:1"><img src="img/cert.webp" alt="Подарочный сертификат лаки лаки" loading="lazy"><div><h3>Подарочный сертификат</h3><p>{T('Для тех, кому хочется подарить не вещь, а время для себя.')}</p></div></div></section>
 <section class="sec" id="reviews"><div class="wrap head head--r"><h2 class="rv">Отзывы наших клиентов</h2><div class="nav"><button class="sq" aria-label="Предыдущий отзыв">{ARR('M12.5 4l-6 6 6 6')}</button><button class="sq" aria-label="Следующий отзыв">{ARR('M7.5 4l6 6-6 6')}</button><a class="btn btn--p" href="{YM}" target="_blank" rel="noopener">Оставить отзыв{FL}</a></div></div><div class="rail" tabindex="0" role="region" aria-label="Отзывы">{reviews()}</div></section>
@@ -90,7 +90,7 @@ page=f'''<!DOCTYPE html>
 <nav aria-label="Разделы внизу">{NAV}</nav><nav aria-label="Соцсети">{SOC.format(c='s-l')}<small class="meta">{META}</small></nav>
 <div class="foot__r s">Индивидуальный предприниматель<br>Гут Михаил Соломонович<br>ИНН 771671559794<br>ОГРНИП 323774600408881</div></div>
 <div class="foot__b s"><span>© Все права защищены</span><a href="http://лаки-лаки.рф/privacy">Политика конфиденциальности</a><a href="https://лаки-лаки.рф/policy">Политика обработки персональных данных</a></div></div></footer>
-<section class="fin" aria-label="Запись"><div class="fin__in"><div class="fin__t"><h2 class="big">Ждём вас в&nbsp;гости</h2><p class="lead">Выберите удобное время онлайн</p>{book()}</div><div class="fin__p">{FL}<div class="fin__v"><video src="girl.mp4" poster="img/girl.webp" width="544" height="720" muted loop playsinline preload="metadata" aria-hidden="true"></video></div></div></div></section>
+<section class="fin" aria-label="Запись"><div class="fin__in"><div class="fin__t"><h2 class="big">Ждём вас в&nbsp;гости</h2><p class="lead">Выберите удобное время онлайн</p>{book()}</div><div class="fin__v"><video src="girl.mp4" poster="img/girl.webp" width="544" height="720" muted loop playsinline preload="metadata" aria-hidden="true"></video></div></div></section>
 <div class="bar">{book('Записаться онлайн')}</div>
 <script src="script.js"></script></body></html>'''
 css=open('style.css').read();js=open('script.js').read()
