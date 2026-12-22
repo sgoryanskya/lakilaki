@@ -7,10 +7,9 @@ def put(src,n,w,q=84,box=None):
     if box: im=im.crop(box)
     if im.width>w: im=im.resize((w,round(im.height*w/im.width)),Image.LANCZOS)
     im.save(O+n+'.webp',quality=q,method=6)
-for k in ('m-cards','m-cert','m-book','m-book-open','m-aframe','m-qr','m-story-light','m-story-dark','m-ba-cards','m-master-l','p-pink-2','p-care-2','p-wine-5','p-milk-1','n-hair-comb','n-brow-sun','p-winter-2','n-lash-1','p-hero-poster','p-lips-1'): put(L+k+'.webp',k,1400)
-for k in ('manikyur','kofe','kosmetologiya','strizhki','massazh','otzyvy','pedikyur','okrashivanie','brovi-resnicy','spa','depilyaciya','storis'): put(L+f'ill-{k}.webp','ill-'+k,640,88)
-put('../site/img/hero-1m.webp','cover',960)
-put(C+'t-d.png','scroll-d',1800,80); put(C+'t-m.png','scroll-m',780,82)
-for k in ('m-serv','m-price','m-fin'): put(C+k+'.png','s-'+k,820,86)
-put(C+'d-price.png','s-price',2000,86); 
-for k in ('graphics','photo'): put(C+f'hub-{k}.png','hub-'+k,2000,86)
+R=sys.argv[3]   # рендеры из 3d/
+for k in ('m-cards','m-cert','m-book-open','m-aframe','m-qr','m-story-light','m-ba-cards','p-pink-2','p-care-2','p-hero-poster'): put(L+k+'.webp',k,1400)
+for k in ('manikyur','kofe','kosmetologiya','strizhki','otzyvy','spa'): put(L+f'ill-{k}.webp','ill-'+k,440,88)
+put(C+'hub-graphics.png','hub-graphics',2000,86)
+for k in ('cover','coverm','laptop','phones','sign','cup','flat','bags','care'): put(R+k+'.png','r-'+k,2400,88)
+Image.open(R+'cover.png').convert('RGB').resize((1200,720),Image.LANCZOS).crop((0,45,1200,675)).save(O+'og.jpg',quality=88)
