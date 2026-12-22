@@ -40,7 +40,7 @@ page=f'''<!DOCTYPE html>
 <section class="p car3"><figure>{img('m-aframe','Штендер у входа')}</figure><figure>{img('m-book-open','Буклет с ценами')}</figure><figure>{img('m-qr','Табличка для отзывов')}</figure></section>
 {cap('Иллюстрации','Двенадцать объёмных предметов в цветах бренда: по одному на каждое направление и на важные мелочи вроде кофе.')}
 <section class="p ill">{"".join(f'<div class="rv" style="--i:{k%4}">{img("ill-"+i)}</div>' for k,i in enumerate(ILL))}</section>
-{cap('Фото','Тёплый свет, живая кожа и характер. Портреты и ролик для проекта создала Анжелика с помощью нейросетей.')}
+{cap('Фото','Тёплый свет, живая кожа и характер. Фото с людьми и ролик создала Анжелика с помощью нейросетей.')}
 <section class="p ph"><div>{img('p-pink-2')}</div><div class="arch"><video src="girl.mp4" poster="img/p-hero-poster.webp" muted loop playsinline preload="metadata"></video></div><div>{img('p-care-2')}</div><div>{img('p-milk-1')}</div><div>{img('n-hair-comb')}</div><div>{img('p-winter-2')}</div><div>{img('n-brow-sun')}</div></section>
 {cap('Сайт','Коротко о главном: выбрать услугу, увидеть цену и записаться.')}
 <section class="p desk"><div class="scr"><img class="run" style="--t:26s" src="img/scroll-d.webp" alt="Главная страница сайта"></div></section>
