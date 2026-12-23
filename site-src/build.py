@@ -18,7 +18,7 @@ def book(t='Записаться',c='p'): return f'<a class="btn btn--{c}" href=
 CH='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5l5.5 5.5 5.5-5.5"/></svg>'
 POS={'manikyur':'50% 58%','pedikyur':'50% 78%','resnicy':'50% 62%','volosy':'50% 26%','brovi':'50% 30%','depilyaciya':'50% 62%','massazh':'60% 50%','permanent':'50% 62%'}
 NAME={i:n for n,i,_ in P}
-def tiles(skip=''): return ''.join(f'<a class="tile rv{" tile--w" if len(n)>14 else ""}" href="@/uslugi/{i}/" style="--i:{k%4+k//4};--p:{POS[i]}"><span class="tile__c"><img src="@/img/s-{i}.webp" alt=""><span class="pill">{T(n)}{FL}</span></span></a>' for k,(n,i,_) in enumerate(P) if i!=skip)
+def tiles(skip=''): return ''.join(f'<a class="tile rv{" tile--w" if len(n)>14 else ""}" href="@/#{i}" data-id="{i}" style="--i:{k%4+k//4};--p:{POS[i]}"><span class="tile__c"><img src="@/img/s-{i}.webp" alt=""><span class="pill">{T(n)}{FL}</span></span></a>' for k,(n,i,_) in enumerate(P) if i!=skip)
 def tabs(): return ''.join(f'<button role="tab" id="t-{i}" data-id="{i}" aria-controls="p-{i}" aria-selected="{"true" if k==0 else "false"}" tabindex="{0 if k==0 else -1}">{T(n)}</button>' for k,(n,i,_) in enumerate(P))
 def cnt(n): return f'{n} '+('услуга' if n%10==1 and n%100!=11 else 'услуги' if n%10 in(2,3,4) and n%100 not in(12,13,14) else 'услуг')
 def N(s): # одно написание во всем прайсе
@@ -61,7 +61,7 @@ def group(i,gr,opened,seen):
     return f'<details class="grp"{" open" if opened else ""}><summary>{T(gr[0])}<small>{cnt(len(gr[1]))}</small>{CH}</summary>{note}<ul class="items">{li}</ul></details>'
 def groups(i,gs):
     tot=sum(len(x[1]) for x in gs);seen=set();return ''.join(group(i,g,q==0 or tot<=14,seen) for q,g in enumerate(gs))
-def price(): return ''.join(f'<div class="price" role="tabpanel" id="p-{i}" aria-labelledby="t-{i}"{" hidden" if k else ""}><div class="price__h"><h2 class="h3">{T(n)}</h2><a class="more" href="@/uslugi/{i}/">О направлении{GO}</a></div>{groups(i,gs)}</div>' for k,(n,i,gs) in enumerate(P))
+def price(): return ''.join(f'<div class="price" role="tabpanel" id="p-{i}" aria-labelledby="t-{i}"{" hidden" if k else ""}><div class="price__h"><h3>{T(n)}</h3><a class="more" href="@/uslugi/{i}/">Подробнее{GO}</a></div>{groups(i,gs)}</div>' for k,(n,i,gs) in enumerate(P))
 R=[('Варя','01.05','сегодня сходила в салон и мне очень сильно все понравилось. очень уютно, красиво, прям приятно находиться обслуживание супер (сразу предложили чай, кофе, воды) мастера аккуратные и внимательные, всё сделали идеально маникюр получился просто шикарный, даже лучше чем ожидала',[5,6]),
 ('Алина А.','12.05','Была у мастера Магдалены очень понравилось. Я делаю всегда аппаратный маникюр, сделала всё в лучшем виде. Были сломаны несколько ногтей, отремонтировали идеально. Нежная и приятный мастер. Спасибо.',[7]),
 ('Ольга','24.06','Хожу в этот салон почти год и очень довольна качеством маникюра, педикюра, сервисом. Благодарю мастера Веронику, которая делает восхитительное наращивание и коррекцию, дизайны. Маникюр всегда очень качественный, покрытие идеальное. Рекомендую студию, она лучшая в Звенигороде!',[]),
@@ -82,13 +82,9 @@ META='Instagram принадлежит компании Meta, которая п�
 YM='https://yandex.ru/maps/org/laki_laki/65944339465/?ll=36.861191%2C55.728809&amp;z=16'
 ARR=lambda d:f'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{d}"/></svg>'
 GO='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5l5.5 5.5-5.5 5.5"/></svg>'
-MENU=[('uslugi/','Услуги и цены'),('sertifikaty/','Сертификаты'),('loyalnost/','Лояльность'),('zhurnal/','Журнал'),('o-studii/','О студии'),('kontakty/','Контакты')]
-def nav(cur=''):
-    o=''
-    for u,n in MENU:
-        a=f'<a href="@/{u}"{" aria-current=page" if u==cur else " class=on" if cur.startswith(u) else ""}>{n}</a>'
-        o+=f'<div class="dd">{a}<div class="dd__m">{"".join(f"""<a href="@/uslugi/{i}/">{T(k)}</a>""" for k,i,_ in P)}</div></div>' if u=='uslugi/' else a
-    return o
+MENU=[('#service','Услуги','uslugi/'),('#price','Цены',''),('#about','О студии','o-studii/'),('#reviews','Отзывы',''),('#contact','Контакты','kontakty/')] # разделы главной; третье поле: внутренние страницы того же раздела
+MORE=[('sertifikaty/','Сертификаты'),('loyalnost/','Кэшбэк'),('zhurnal/','Журнал')]
+def nav(cur=''): return ''.join(f'<a href="@/{u}"{" class=on" if k and cur.startswith(k) else ""}>{n}</a>' for u,n,k in MENU)
 SOC='<a class="{c}" href="https://t.me/zvencitynails" target="_blank" rel="noopener">Telegram</a><a class="{c}" href="https://www.instagram.com/lakilakiclub/" target="_blank" rel="noopener">Instagram</a>'
 def pic(k): return f'<picture{" class=on" if k==1 else ""}><source media="(max-width:860px)" srcset="@/img/hero-{k}m.webp"><img src="@/img/hero-{k}.webp" alt="" width="2400" height="1300" fetchpriority="{"high" if k==1 else "low"}"></picture>'
 CARE=[('ill-name','Знаем вас по имени','Помним любимый оттенок, форму ногтей и пожелания с прошлого визита.'),
@@ -173,7 +169,7 @@ def put(path,title,desc,body,cur='',fin=False,og='og.jpg',cls=''):
 {body}
 </main>
 <footer class="foot"><div class="foot__in"><div class="foot__logo">{logo()}</div><div class="foot__g"><div class="foot__a"><b>Звенигород, ул.&nbsp;Московская&nbsp;38</b><span>10.00–22.00</span><b>{TEL}</b></div>
-<nav aria-label="Разделы внизу">{"".join(f'<a href="@/{u}">{n}</a>' for u,n in MENU)}</nav><nav aria-label="Направления">{"".join(f'<a href="@/uslugi/{i}/">{T(n)}</a>' for n,i,_ in P)}</nav><nav aria-label="Соцсети">{SOC.format(c='s-l')}<small class="meta">{META}</small></nav>
+<nav aria-label="Разделы внизу">{"".join(f'<a href="@/{u}">{n}</a>' for u,n,*_ in MENU+MORE)}</nav><nav aria-label="Направления">{"".join(f'<a href="@/uslugi/{i}/">{T(n)}</a>' for n,i,_ in P)}</nav><nav aria-label="Соцсети">{SOC.format(c='s-l')}<small class="meta">{META}</small></nav>
 <div class="foot__r s">Индивидуальный предприниматель<br>Гут Михаил Соломонович<br>ИНН 771671559794<br>ОГРНИП 323774600408881</div></div>
 <div class="foot__b s"><span>© Все права защищены</span><a href="http://лаки-лаки.рф/privacy">Политика конфиденциальности</a><a href="https://лаки-лаки.рф/policy">Политика обработки персональных данных</a></div></div></footer>
 {FIN if fin else ''}
@@ -183,6 +179,7 @@ def put(path,title,desc,body,cur='',fin=False,og='og.jpg',cls=''):
         h=re.sub(r'<iframe.*?</iframe>','',h)
         if not path: h=h.replace('</title>','</title><meta name="claude:search" content="Многостраничный сайт студии красоты Лаки Лаки в Звенигороде: услуги и цены с поиском, страницы процедур с расчётом стоимости, сертификаты, кэшбэк, журнал и контакты. Тёплая персиковая палитра, крупные фото.">',1)
     up='../'*path.count('/')
+    if not path: h=h.replace('"@/#','"#')
     def link(m):
         u,a=m[1],m[2] or ''
         if PREV and (not u or u.endswith('/')): u+='index.html'
@@ -191,12 +188,14 @@ def put(path,title,desc,body,cur='',fin=False,og='og.jpg',cls=''):
     os.makedirs(f'{OUT}/{path}',exist_ok=True);open(f'{OUT}/{path}index.html','w').write(h);PAGES.append(path)
 
 # --- главная ---
+IC='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>'
+PRICE=f'''<section class="sec wrap" id="price"><div class="head"><h2 class="rv">Цены</h2><label class="find">{IC}<input type="search" id="find" placeholder="Найти услугу" aria-label="Найти услугу" autocomplete="off"></label></div><div class="pr"><div class="tabs" role="tablist" aria-label="Направления">{tabs()}</div><div class="sheet"><p class="none" hidden>{T('Ничего не нашлось. Попробуйте другое слово или позвоните нам:')} {TEL}</p>{price()}</div></div></section>'''
 CARE_H=f'<div class="care__h"><h2 class="rv">Место, куда хочется возвращаться</h2><p class="lead rv" style="--i:1">{T("Сюда приходят за красивым результатом, а возвращаются за отношением. Здесь можно замедлиться, выдохнуть и посвятить пару часов себе.")}</p></div>'
 def care(a): return ''.join(f'<article class="care rv" style="--i:{k}"><h3>{T(h)}</h3><p>{T(t)}</p><img src="@/img/{i}.webp" alt="" width="900" height="900" loading="lazy"></article>' for k,(i,h,t) in enumerate(a))
 put('','Лаки Лаки — салон студия красоты в Звенигороде','Маникюр, педикюр, брови, ресницы, стрижки, окрашивание волос, массаж и депиляция. Звенигород, ул. Московская 38.',f'''<section class="hero"><div class="cover"><div class="cover__p">{pic(1)}<template>{"".join(pic(k) for k in range(2,4))}</template></div><div class="cover__fl">{FL}</div>
-<div class="cover__t"><h1>Студия красоты в&nbsp;Звенигороде</h1><p class="lead">{T('Маникюр, волосы, брови, ресницы и массаж в одном месте')}</p><div class="act">{book()}<a class="btn btn--w" href="@/uslugi/">Услуги и цены</a></div></div></div></section>
+<div class="cover__t"><h1>Студия красоты в&nbsp;Звенигороде</h1><p class="lead">{T('Маникюр, волосы, брови, ресницы и массаж в одном месте')}</p><div class="act">{book()}<a class="btn btn--w" href="@/#service">Услуги и цены</a></div></div></div></section>
 <section class="sec wrap" id="service"><div class="head"><h2 class="rv">Услуги</h2></div><div class="tiles">{tiles()}</div></section>
-<section class="sec wrap" id="price"><div class="head"><h2 class="rv">Цены на основные услуги</h2><a class="btn btn--w" href="@/uslugi/">Весь прайс</a></div>{rows([SV[k] for k in TOP])}</section>
+{PRICE}
 <section class="sec" id="about"><div class="wrap">{CARE_H}<div class="care__g">{care(CARE)}</div><a class="btn btn--w about__b" href="@/o-studii/">Больше о студии</a></div></section>
 {BELT}{PERKS}
 <section class="sec wrap" id="journal"><div class="head"><h2 class="rv">Журнал</h2><a class="btn btn--w" href="@/zhurnal/">Все статьи</a></div><div class="posts posts--h">{"".join(post(p,k) for k,p in enumerate(POSTS[:3]))}</div></section>
@@ -204,22 +203,21 @@ put('','Лаки Лаки — салон студия красоты в Звен
 <section class="sec wrap" id="contact">{contacts()}</section>''',fin=True)
 
 # --- услуги и цены ---
-IC='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>'
-put('uslugi/','Услуги и цены — Лаки Лаки, Звенигород','Полный прайс студии красоты Лаки Лаки: маникюр, педикюр, ресницы, волосы, брови, депиляция, массаж, перманентный макияж.',f'''<section class="wrap ph1">{crumbs(('Услуги и цены',''))}<div class="ph1__r"><h1>Услуги и&nbsp;цены</h1><label class="find">{IC}<input type="search" id="find" placeholder="Найти услугу" aria-label="Найти услугу" autocomplete="off"></label></div></section>
-<section class="wrap" id="price"><div class="pr"><div class="tabs" role="tablist" aria-label="Направления">{tabs()}</div><div class="sheet"><p class="none" hidden>{T('Ничего не нашлось. Попробуйте другое слово или позвоните нам:')} {TEL}</p>{price()}</div></div></section>
-<section class="sec wrap"><div class="head"><h2 class="rv">Направления</h2></div><div class="tiles">{tiles()}</div></section>''')
+def jump(path,to): # старый адрес раздела ведёт к ценам на главной
+    os.makedirs(f'{OUT}/{path}',exist_ok=True);u='../'*path.count('/')+('index.html' if PREV else '')+to
+    open(f'{OUT}/{path}index.html','w').write(f'<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Услуги и цены — Лаки Лаки</title><meta name="robots" content="noindex"><script>location.replace("{u}".replace("#price",location.hash||"#price"))</script><meta http-equiv="refresh" content="0;url={u}"></head><body><h1><a href="{u}">Услуги и цены</a></h1></body></html>')
+jump('uslugi/','#price')
 
 # --- направления и услуги ---
 for n,i,gs in P:
     D=DIRS[i];mine=[s for s in S if s['d']==i]
-    put(f'uslugi/{i}/',f'{n} в Звенигороде: цены и запись — Лаки Лаки',D['lead'],f'''{banner(crumbs(('Услуги','uslugi/'),(n,'')),n,D['lead'],'s-'+i,book()+f'<a class="btn btn--w" href="#price">Цены</a>',POS[i])}
-<section class="sec sec--s wrap"><div class="head"><h2 class="rv">Процедуры</h2></div>{rows(mine)}</section>
+    put(f'uslugi/{i}/',f'{n} в Звенигороде: цены и запись — Лаки Лаки',D['lead'],f'''{banner(crumbs(('Услуги','#service'),(n,'')),n,D['lead'],'s-'+i,book()+f'<a class="btn btn--w" href="#price">Цены</a>',POS[i])}
+<section class="sec sec--s wrap" id="price"><div class="head"><h2 class="rv">Цены</h2></div><div class="sheet">{groups(i,gs)}</div></section>
 <section class="sec wrap two"><div class="rv"><h2>О процедуре</h2><p class="lead">{T(D['about'])}</p></div><div class="rv" style="--i:1"><h2>Что важно</h2><p class="lead">{T(D['feat'])}</p></div></section>
-<section class="sec wrap" id="price"><div class="head"><h2 class="rv">Все цены</h2></div><div class="sheet">{groups(i,gs)}</div></section>
 {faq(D['faq'])}{dirs(i)}''')
     for s in mine:
         rest=[x for x in mine if x is not s];pos=[p for p in POSTS if p['sv']==s['s']]
-        put(f'uslugi/{i}/{s["s"]}/',f'{s["t"]} в Звенигороде — Лаки Лаки',s['l'],f'''<section class="wrap ph1">{crumbs(('Услуги','uslugi/'),(n,f'uslugi/{i}/'),(s['t'],''))}<div class="sv">{ph(s['img'],'50% 40%',True,'sv__p')}<div class="sv__c"><h1 class="h2">{T(s['t'])}</h1><p class="lead">{T(s['l'])}</p>{config(s)}</div></div></section>
+        put(f'uslugi/{i}/{s["s"]}/',f'{s["t"]} в Звенигороде — Лаки Лаки',s['l'],f'''<section class="wrap ph1">{crumbs(('Услуги','#service'),(n,f'uslugi/{i}/'),(s['t'],''))}<div class="sv">{ph(s['img'],'50% 40%',True,'sv__p')}<div class="sv__c"><h1 class="h2">{T(s['t'])}</h1><p class="lead">{T(s['l'])}</p>{config(s)}</div></div></section>
 <section class="sec wrap"><div class="head"><h2 class="rv">Как проходит</h2></div><ol class="steps">{"".join(f'<li class="rv" style="--i:{k}"><p>{T(x)}</p></li>' for k,x in enumerate(s['st']))}</ol></section>
 <section class="sec wrap tips"><h2 class="rv">Уход после</h2><ul class="tips__l">{"".join(f'<li class="rv" style="--i:{k}">{FL}{T(x)}</li>' for k,x in enumerate(s['c']))}</ul>{f"""<a class="tips__p" href="@/zhurnal/{pos[0]['s']}/">{ph(pos[0]['img'])}<span><small>Из журнала</small><b>{T(pos[0]['t'])}</b></span></a>""" if pos else ''}</section>
 {faq(D['faq'],op=False)}
@@ -231,7 +229,7 @@ def gift(img,h,t,ks):
 ASK=f'<a class="btn btn--p" href="{TG}" target="_blank" rel="noopener">Написать в Telegram{FL}</a><a class="btn btn--w" href="tel:+79156950303">Позвонить</a>'
 put('sertifikaty/','Подарочный сертификат — Лаки Лаки, Звенигород','Подарочный сертификат на услуги студии красоты Лаки Лаки в Звенигороде.',f'''{banner(crumbs(('Сертификаты','')),'Подарочный сертификат','Для тех, кому хочется подарить не вещь, а время для себя.','cert',ASK)}
 <section class="sec wrap"><div class="head"><h2 class="rv">Как оформить</h2></div>{steps(CERT_HOW,'steps--3')}</section>
-<section class="sec wrap"><div class="head"><h2 class="rv">Что можно подарить</h2><a class="btn btn--w" href="@/uslugi/">Все услуги</a></div><div class="gifts">{"".join(gift(*g) for g in GIFTS)}</div></section>
+<section class="sec wrap"><div class="head"><h2 class="rv">Что можно подарить</h2><a class="btn btn--w" href="@/#price">Все услуги</a></div><div class="gifts">{"".join(gift(*g) for g in GIFTS)}</div></section>
 {faq(CERT_FAQ)}''')
 
 # --- лояльность ---

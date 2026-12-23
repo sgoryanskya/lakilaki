@@ -12,9 +12,9 @@ function go(el,chips){
   const ms=Math.min(1250,650+Math.abs(aim()-y0)*.16);
   requestAnimationFrame(function f(t){if(id!==trip)return;const p=Math.min(1,Math.max(0,(t-t0)/ms)),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;scrollTo(0,y0+(aim()-y0)*e);if(p<1)requestAnimationFrame(f)});
 }
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const el=$(a.getAttribute('href'));if(!el)return;e.preventDefault();go(el);history.replaceState(null,'',a.getAttribute('href'))});
-/* прайс: вкладки, адрес вида uslugi/#brovi, поиск */
-const box=$('.tabs'),small=()=>innerWidth<861;
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.dataset.id,el=$(id?'#price':a.getAttribute('href'));if(!el)return;e.preventDefault();if(id){openTab(id);return}go(el);history.replaceState(null,'',a.getAttribute('href'))});
+/* прайс: вкладки, адрес вида #brovi, поиск */
+const box=$('.tabs'),small=()=>innerWidth<861;let openTab=()=>{};
 if(box){
   const tabs=$$('[role=tab]',box),sheet=$('.sheet'),find=$('#find'),none=$('.none'),state=new Map();let cur=tabs[0].dataset.id;
   const pick=(id,focus)=>{cur=id;tabs.forEach(t=>{const on=t.dataset.id===id,p=$('#p-'+t.dataset.id);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;p.hidden=!on;p.classList.toggle('in',on);
@@ -24,11 +24,16 @@ if(box){
     if(on&&!sheet.classList.contains('found'))$$('.grp',sheet).forEach(g=>state.set(g,g.open));
     if(!on){if(sheet.classList.contains('found')){sheet.classList.remove('found');$$('.item,.grp',sheet).forEach(x=>x.hidden=false);state.forEach((o,g)=>g.open=o);none.hidden=true;pick(cur)}return}
     sheet.classList.add('found');let n=0;tabs.forEach(t=>{t.setAttribute('aria-selected',false)});
-    $$('.price',sheet).forEach(p=>{let a=0;const h=flat($('h2',p).textContent);$$('.grp',p).forEach(g=>{let b=0;const gh=flat($('summary',g).firstChild.textContent);$$('.item',g).forEach(i=>{const x=h+' '+gh+' '+flat(i.textContent),ok=w.every(q=>x.includes(q));i.hidden=!ok;b+=ok});g.hidden=!b;g.open=!!b;a+=b});p.hidden=!a;n+=a});none.hidden=n>0};
-  tabs.forEach((t,i)=>{t.onclick=()=>{if(find.value){find.value='';search()}pick(t.dataset.id);const s=$('.pr'),y=s.getBoundingClientRect().top,h=$('.top').offsetHeight;if(y<h-4)go(s,true)};
+    $$('.price',sheet).forEach(p=>{let a=0;const h=flat($('h3',p).textContent);$$('.grp',p).forEach(g=>{let b=0;const gh=flat($('summary',g).firstChild.textContent);$$('.item',g).forEach(i=>{const x=h+' '+gh+' '+flat(i.textContent),ok=w.every(q=>x.includes(q));i.hidden=!ok;b+=ok});g.hidden=!b;g.open=!!b;a+=b});p.hidden=!a;n+=a});none.hidden=n>0};
+  /* вкладка остаётся в адресе: при возврате со страницы услуги открыт тот же раздел */
+  const mark=id=>history.replaceState(null,'','#'+id),clear=()=>{if(find.value){find.value='';search()}},show=()=>small()?go($('.pr'),true):go($('#price'));
+  openTab=id=>{clear();pick(id);mark(id);show()};
+  tabs.forEach((t,i)=>{t.onclick=()=>{clear();pick(t.dataset.id);mark(t.dataset.id);const y=$('.pr').getBoundingClientRect().top,h=$('.top').offsetHeight;if(y<h-4)show()};
     t.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();pick(tabs[(i+d+tabs.length)%tabs.length].dataset.id,true)}}});
   find.addEventListener('input',search);
-  const hash=()=>{const id=location.hash.slice(1);if(tabs.some(t=>t.dataset.id===id))pick(id)};hash();addEventListener('hashchange',hash);if(find.value)search();
+  const hash=()=>{const id=location.hash.slice(1);if(!tabs.some(t=>t.dataset.id===id))return false;pick(id);return true};
+  if(hash()&&(performance.getEntriesByType('navigation')[0]||{}).type!=='back_forward'){const s=small()?$('.pr'):$('#price');s.style.scrollMarginTop=small()?$('.top').offsetHeight+'px':'';s.scrollIntoView()}
+  addEventListener('hashchange',()=>{if(hash())show()});if(find.value)search();
 }
 if(small())$$('.price,#price>.sheet').forEach(p=>$$('.grp',p).forEach((g,i)=>{if(i&&$$('.item',p).length>9)g.open=false}));
 /* подбор услуги: вариант, покрытие или длина, дополнения, зоны */
