@@ -72,7 +72,7 @@ page=f'''<!DOCTYPE html>
 <div class="top__info">Звенигород, ул. Московская 38<span>10.00–22.00</span></div>{book('Записаться онлайн')}
 <button class="burger" aria-label="Меню" aria-expanded="false"><i></i><i></i></button></div></header>
 <main id="top">
-<section class="hero"><div class="cover"><div class="cover__p">{pic(1)}<template>{"".join(pic(k) for k in range(2,6))}</template></div><div class="cover__fl">{FL}</div>
+<section class="hero"><div class="cover"><div class="cover__p">{pic(1)}<template>{"".join(pic(k) for k in range(2,4))}</template></div><div class="cover__fl">{FL}</div>
 <div class="cover__t"><h1>Студия красоты в&nbsp;Звенигороде</h1><p class="lead">{T('Маникюр, волосы, брови, ресницы и массаж в одном месте')}</p><div class="act">{book()}<a class="btn btn--w" href="#service">Услуги и цены</a></div></div></div></section>
 <section class="sec wrap" id="service"><div class="head"><h2 class="rv">Услуги</h2></div><div class="tiles">{tiles()}</div></section>
 <section class="sec wrap" id="price"><div class="head"><h2 class="rv">Цены</h2></div><div class="pr"><div class="tabs" role="tablist" aria-label="Направления">{tabs()}</div><div class="sheet">{price()}</div></div></section>
