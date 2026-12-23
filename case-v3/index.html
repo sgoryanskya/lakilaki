@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лаки Лаки: айдентика и сайт студии красоты</title><meta name="robots" content="noindex"><style>
+@font-face{font-family:"Vela Sans";src:url(VelaSans.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--paper:#FBFAF8;--ink:#221A15;--mute:#8A7D75;--peach:#FFBD98}
+/* макет 1400 px: 1rem = 10px, на больших экранах растёт до 1920 */
+*{box-sizing:border-box;margin:0}html{font-size:min(calc(100vw/140),13.72px);background:var(--paper);-webkit-text-size-adjust:100%}
+body{font:400 2rem/1.45 "Vela Sans",system-ui,sans-serif;color:var(--ink);max-width:140rem;margin:0 auto;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}h1,h2{font-weight:400;letter-spacing:-.045em;line-height:1.02}
+.p{position:relative;overflow:hidden}.nb{white-space:nowrap}
+
+/* 1. Обложка: настоящие вещи в одном масштабе, --mm = миллиметр */
+.cover{height:88rem;--mm:.315rem;background:linear-gradient(100deg,#FBFAF8 34%,#EDE8E2 100%)}
+.cover h1{position:absolute;left:6rem;top:5rem;font-size:9.6rem;z-index:3}
+.cover p{position:absolute;left:6rem;bottom:5.4rem;font-size:1.8rem;line-height:1.45;z-index:3}
+.o{position:absolute;width:calc(var(--w)*var(--mm));left:var(--x);top:var(--y);transform:rotate(var(--r,0deg));box-shadow:0 0 .1rem rgba(70,40,20,.22),.2rem .3rem .4rem rgba(80,50,30,.10),.9rem 1.4rem 2.4rem rgba(80,50,30,.13),2.4rem 3.6rem 6rem rgba(80,50,30,.10)}
+.o{outline:1px solid transparent;backface-visibility:hidden}.o img{width:100%}.o--c{box-shadow:0 0 .1rem rgba(70,40,20,.3),.1rem .2rem 0 #EFA680,.3rem .5rem .5rem rgba(80,50,30,.18),1rem 1.5rem 2.2rem rgba(80,50,30,.16)}
+
+/* 2. Задача: одно предложение, вещи прямо в строке */
+.task{padding:17rem 6rem 18rem}
+.task h2{font-size:8.6rem;line-height:1.24;letter-spacing:-.045em}
+.task i{display:inline-block;vertical-align:middle;height:.98em;margin:-.1em .1em 0;overflow:hidden;position:relative}
+.task i img{height:100%;width:auto;max-width:none}
+.task i.sh{box-shadow:.1rem .3rem 1rem rgba(80,50,30,.16),0 0 .1rem rgba(70,40,20,.25)}
+.task p{margin-top:7rem;color:var(--mute)}
+
+/* 3. Кресло */
+.chair{padding:0}.chair>img{width:100%;height:93.4rem;object-fit:cover}
+.chair__t{display:grid;grid-template-columns:1fr 44rem;gap:6rem;padding:6rem 6rem 0;align-items:start}
+.chair h2{font-size:9.2rem}.chair p{font-size:2.4rem;line-height:1.42;letter-spacing:-.015em;padding-top:1.4rem;text-wrap:pretty}
+.pair{display:grid;grid-template-columns:1fr 1fr;margin-top:12rem}.pair img{width:100%;aspect-ratio:1062/591;object-fit:cover}
+
+@media (max-width:760px){html{font-size:calc(100vw/39)}body{font-size:1.6rem}
+.cover{height:76rem;--mm:.118rem;background:linear-gradient(170deg,#FBFAF8 40%,#EDE8E2 100%)}.cover h1{left:2rem;top:2.4rem;font-size:5.2rem}.cover p{left:2rem;top:26.4rem;bottom:auto;font-size:1.5rem}
+.o{left:calc((var(--x) - 46rem)*.39 - 1rem);top:calc(var(--y)*.43 + 36rem)}
+.task{padding:9rem 2rem}.task h2{font-size:3.9rem;line-height:1.26}.task p{margin-top:3.4rem}.task i{margin-right:0}
+.chair>img{height:46rem;object-position:42% 50%}.chair__t{grid-template-columns:1fr;gap:1.6rem;padding:3.4rem 2rem 0}.chair h2{font-size:4.8rem}.chair p{font-size:1.8rem;padding:0}.pair{margin-top:5rem;grid-template-columns:1fr}}
+</style></head><body>
+<header class="p cover"><div class="o " style="--w:420;--x:58rem;--y:38rem;--r:-14deg"><img src="img/book-in.webp" alt=""></div><div class="o " style="--w:200;--x:60rem;--y:-14rem;--r:-10deg"><img src="img/cert-b.webp" alt=""></div><div class="o " style="--w:200;--x:82rem;--y:12rem;--r:7deg"><img src="img/book.webp" alt=""></div><div class="o " style="--w:200;--x:46rem;--y:58rem;--r:-6deg"><img src="img/cert-a.webp" alt=""></div><div class="o o--c" style="--w:90;--x:102rem;--y:50rem;--r:-19deg"><img src="img/card-b.webp" alt=""></div><div class="o o--c" style="--w:90;--x:79rem;--y:63rem;--r:13deg"><img src="img/card-a.webp" alt=""></div><div class="o o--c" style="--w:90;--x:107rem;--y:64rem;--r:24deg"><img src="img/card-a.webp" alt=""></div>
+<h1>Название<br>изменилось.<br>Любовь<br>к&nbsp;вам&nbsp;— нет</h1><p>лаки лаки, студия красоты<br>Айдентика и&nbsp;сайт</p></header>
+<section class="p task"><h2>Студия красоты <i class="sh"><img src="img/studio.webp" alt=""></i> в Звенигороде взяла новое имя. И всё понадобилось сразу: логотип, <span class="nb">визитки, <i class="sh"><img src="img/card-a.webp" alt=""></i></span> <span class="nb">сертификаты, <i class="sh"><img src="img/cert-a.webp" alt=""></i></span> <span class="nb">брошюры, <i class="sh"><img src="img/book.webp" alt=""></i></span> <span class="nb">штендер <i class="sh"><img src="img/stand-real.webp" alt=""></i></span> <span class="nb">и&nbsp;сайт <i class="sh"><img src="img/site.webp" alt=""></i></span></h2><p>Июнь&nbsp;— август 2026</p></section>
+<section class="p chair"><img src="img/studio.webp" alt="Зал студии: розовые вельветовые кресла"><div class="chair__t"><h2>Цвет уже стоял в зале</h2><p>Розовые вельветовые кресла. Мы взяли их оттенок, сделали теплее, и он стал персиком Лаки Лаки.</p></div>
+<div class="pair"><img src="img/chair.webp" alt="Спинка кресла, розовый вельвет"><img src="img/card-a.webp" alt="Визитка в персиковом цвете"></div></section>
+</body></html>
