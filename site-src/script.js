@@ -12,20 +12,43 @@ function go(el,chips){
   const ms=Math.min(1250,650+Math.abs(aim()-y0)*.16);
   requestAnimationFrame(function f(t){if(id!==trip)return;const p=Math.min(1,Math.max(0,(t-t0)/ms)),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;scrollTo(0,y0+(aim()-y0)*e);if(p<1)requestAnimationFrame(f)});
 }
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const el=$(a.getAttribute('href'));if(!el)return;e.preventDefault();
-  if(a.dataset.id){pick(a.dataset.id);innerWidth<861?go($('.pr'),true):go(el)}else go(el);history.replaceState(null,'',a.getAttribute('href'))});
-/* прайс */
-const tabs=$$('.tabs [role=tab]'),box=$('.tabs'),small=()=>innerWidth<861;
-function pick(id,focus){
-  tabs.forEach(t=>{const on=t.dataset.id===id,p=$('#p-'+t.dataset.id);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;p.hidden=!on;p.classList.toggle('in',on);
-    if(on){if(focus)t.focus({preventScroll:true});if(box.scrollWidth>box.clientWidth)box.scrollTo({left:t.offsetLeft-(box.clientWidth-t.offsetWidth)/2,behavior:'smooth'})}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const el=$(a.getAttribute('href'));if(!el)return;e.preventDefault();go(el);history.replaceState(null,'',a.getAttribute('href'))});
+/* прайс: вкладки, адрес вида uslugi/#brovi, поиск */
+const box=$('.tabs'),small=()=>innerWidth<861;
+if(box){
+  const tabs=$$('[role=tab]',box),sheet=$('.sheet'),find=$('#find'),none=$('.none'),state=new Map();let cur=tabs[0].dataset.id;
+  const pick=(id,focus)=>{cur=id;tabs.forEach(t=>{const on=t.dataset.id===id,p=$('#p-'+t.dataset.id);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;p.hidden=!on;p.classList.toggle('in',on);
+    if(on){if(focus)t.focus({preventScroll:true});if(box.scrollWidth>box.clientWidth)box.scrollTo({left:t.offsetLeft-(box.clientWidth-t.offsetWidth)/2,behavior:'smooth'})}})};
+  const flat=s=>s.toLowerCase().replace(/ё/g,'е').replace(/\u00a0/g,' ');
+  const search=()=>{const w=flat(find.value).split(/\s+/).filter(Boolean),on=w.length>0;
+    if(on&&!sheet.classList.contains('found'))$$('.grp',sheet).forEach(g=>state.set(g,g.open));
+    if(!on){if(sheet.classList.contains('found')){sheet.classList.remove('found');$$('.item,.grp',sheet).forEach(x=>x.hidden=false);state.forEach((o,g)=>g.open=o);none.hidden=true;pick(cur)}return}
+    sheet.classList.add('found');let n=0;tabs.forEach(t=>{t.setAttribute('aria-selected',false)});
+    $$('.price',sheet).forEach(p=>{let a=0;const h=flat($('h2',p).textContent);$$('.grp',p).forEach(g=>{let b=0;const gh=flat($('summary',g).firstChild.textContent);$$('.item',g).forEach(i=>{const x=h+' '+gh+' '+flat(i.textContent),ok=w.every(q=>x.includes(q));i.hidden=!ok;b+=ok});g.hidden=!b;g.open=!!b;a+=b});p.hidden=!a;n+=a});none.hidden=n>0};
+  tabs.forEach((t,i)=>{t.onclick=()=>{if(find.value){find.value='';search()}pick(t.dataset.id);const s=$('.pr'),y=s.getBoundingClientRect().top,h=$('.top').offsetHeight;if(y<h-4)go(s,true)};
+    t.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();pick(tabs[(i+d+tabs.length)%tabs.length].dataset.id,true)}}});
+  find.addEventListener('input',search);
+  const hash=()=>{const id=location.hash.slice(1);if(tabs.some(t=>t.dataset.id===id))pick(id)};hash();addEventListener('hashchange',hash);if(find.value)search();
 }
-tabs.forEach((t,i)=>{t.onclick=()=>{pick(t.dataset.id);const s=$('.pr'),y=s.getBoundingClientRect().top,h=$('.top').offsetHeight;if(y<h-4)small()?go(s,true):go($('#price'))};
-  t.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();pick(tabs[(i+d+tabs.length)%tabs.length].dataset.id,true)}}});
-if(matchMedia('(max-width:860px)').matches)$$('.price').forEach(p=>$$('.grp',p).forEach((g,i)=>{if(i&&$$('.item',p).length>9)g.open=false}));
+if(small())$$('.price,#price>.sheet').forEach(p=>$$('.grp',p).forEach((g,i)=>{if(i&&$$('.item',p).length>9)g.open=false}));
+/* подбор услуги: вариант, покрытие или длина, дополнения, зоны */
+const cfg=$('.cfg'),rub=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00a0₽';
+if(cfg){
+  const dur=m=>[m>=60?Math.floor(m/60)+'\u00a0ч':'',m%60?m%60+'\u00a0мин':''].filter(Boolean).join(' ');
+  const calc=()=>{const o=$('[name=o]:checked',cfg);let on=$$('[name=z]:checked,[name=x]:checked',cfg),p=0,f=0,t=0,tf=0,known=true;
+    $$('.sub',cfg).forEach(s=>s.hidden=!o||s.dataset.for!==o.value);
+    if(o){const v=$(`[name=v${o.value}]:checked`,cfg),q=v||o;p=+q.dataset.p;f=+q.dataset.f;t=+o.dataset.t;tf=+o.dataset.tf;known=t>0}
+    on.forEach(x=>{p+=+x.dataset.p;f|=+x.dataset.f;t+=+x.dataset.t;tf|=+x.dataset.tf;if(!+x.dataset.t)x.name==='z'?known=false:tf=1});
+    const s=p?(f?'от ':'')+rub(p):'Выберите зоны';$('.sum__p',cfg).textContent=s;const e=$('.sum__t',cfg);e.hidden=!known||!t;e.textContent=(tf?'от ':'')+dur(t);
+    const b=$('.bar .btn');b.firstChild.textContent=p?'Записаться · '+s:'Записаться онлайн'};
+  cfg.addEventListener('change',calc);addEventListener('pageshow',calc);cfg.addEventListener('submit',e=>e.preventDefault());calc();
+}
+/* калькулятор кэшбэка */
+const rs=$('#r-sum'),rn=$('#r-num');
+if(rs){const f=()=>{$('#c-sum').textContent=rub(+rs.value);$('#c-num').textContent=rn.value;$('#c-out').textContent=rub(Math.round(rs.value*rn.value*.05))};[rs,rn].forEach(x=>x.addEventListener('input',f));addEventListener('pageshow',f);f()}
 /* первый экран: три кадра, смена каждые 3 секунды; следующий кадр показываем только загруженным */
 const cp=$('.cover__p');
-if(!calm)addEventListener('load',()=>{
+if(cp&&!calm)addEventListener('load',()=>{
   cp.append($('template',cp).content);const ps=$$('picture',cp),ok=p=>{const i=$('img',p);return i.complete&&i.naturalWidth};let k=0,seen=true;
   new IntersectionObserver(([e])=>seen=e.isIntersecting).observe(cp);
   setInterval(()=>{const n=ps[(k+1)%ps.length];if(!seen||document.hidden||!ok(n))return;ps.forEach(p=>p.classList.remove('was','new'));ps[k].classList.replace('on','was');n.classList.add('on','new');k=(k+1)%ps.length},3000);
@@ -33,7 +56,7 @@ if(!calm)addEventListener('load',()=>{
 });
 /* лента: движется непрерывно и не останавливается от прокрутки страницы; можно тянуть пальцем или мышью */
 const belt=$('.belt'),tr=$('.belt__t');
-if(!calm&&tr.animate){
+if(tr&&!calm&&tr.animate){
   belt.classList.add('live');[...tr.children].forEach(c=>{const k=c.cloneNode(true);k.setAttribute('aria-hidden','true');$('img',k).alt='';tr.append(k)});
   const PX=.042;let half=0,an=null,x0=null,xp=0,tp=0,sp=0,glide=0;
   const fit=()=>{const h=tr.scrollWidth/2;if(!h||h===half)return;const p=an?an.effect.getComputedTiming().progress||0:0;an&&an.cancel();half=h;an=tr.animate({transform:['translate3d(0,0,0)',`translate3d(${-h}px,0,0)`]},{duration:h/PX,iterations:Infinity});an.currentTime=p*h/PX};
@@ -49,14 +72,18 @@ if(!calm&&tr.animate){
   belt.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();shift(e.deltaX)}},{passive:false});
 }
 /* отзывы */
-const rail=$('.rail'),[prev,next]=$$('.sq');
-const step=d=>{const x=rail.scrollLeft,b=rail.children[0].offsetLeft,ps=[...rail.children].map(c=>c.offsetLeft-b),to=d>0?ps.find(p=>p>x+8):ps.filter(p=>p<x-8).pop();rail.scrollTo({left:to??(d>0?rail.scrollWidth:0),behavior:'smooth'})};
-prev.onclick=()=>step(-1);next.onclick=()=>step(1);
-const ends=()=>{prev.disabled=rail.scrollLeft<8;next.disabled=rail.scrollLeft+rail.clientWidth>rail.scrollWidth-8};rail.addEventListener('scroll',ends,{passive:true});addEventListener('resize',ends);ends();
+const rail=$('.rail');
+if(rail){
+  const [prev,next]=$$('.sq');
+  const step=d=>{const x=rail.scrollLeft,b=rail.children[0].offsetLeft,ps=[...rail.children].map(c=>c.offsetLeft-b),to=d>0?ps.find(p=>p>x+8):ps.filter(p=>p<x-8).pop();rail.scrollTo({left:to??(d>0?rail.scrollWidth:0),behavior:'smooth'})};
+  prev.onclick=()=>step(-1);next.onclick=()=>step(1);
+  const ends=()=>{prev.disabled=rail.scrollLeft<8;next.disabled=rail.scrollLeft+rail.clientWidth>rail.scrollWidth-8};rail.addEventListener('scroll',ends,{passive:true});addEventListener('resize',ends);ends();
+}
 /* меню, нижняя кнопка, ролик */
 const bg=$('.burger'),nav=$('.top nav'),bar=$('.bar');let heroOut=false,endIn=false;
 const upd=()=>bar.classList.toggle('on',(heroOut&&!endIn)||nav.classList.contains('on'));
 const menu=o=>{nav.classList.toggle('on',o);bg.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':'';upd()};
 bg.onclick=()=>menu(!nav.classList.contains('on'));nav.onclick=e=>{if(e.target.closest('a'))menu(false)};addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('on')){menu(false);bg.focus()}});
-new IntersectionObserver(([e])=>{heroOut=!e.isIntersecting;upd()}).observe($('.act'));
-const v=$('.fin video');new IntersectionObserver(([e])=>{endIn=e.intersectionRatio>.3;upd();if(calm)return;e.isIntersecting?v.play().catch(()=>{}):v.pause()},{threshold:[0,.3]}).observe($('.fin'));
+/* нижняя кнопка на телефоне: видна, пока на экране нет другой кнопки записи */
+const act=$('.act')||$('.sum')||$('.con .btn');if(act)new IntersectionObserver(([e])=>{heroOut=!e.isIntersecting;upd()}).observe(act);else{heroOut=true;upd()}
+const fin=$('.fin');if(fin){const v=$('video',fin);new IntersectionObserver(([e])=>{endIn=e.intersectionRatio>.3;upd();if(calm)return;e.isIntersecting?v.play().catch(()=>{}):v.pause()},{threshold:[0,.3]}).observe(fin)}
