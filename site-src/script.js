@@ -23,12 +23,13 @@ function pick(id,focus){
 tabs.forEach((t,i)=>{t.onclick=()=>{pick(t.dataset.id);const s=$('.pr'),y=s.getBoundingClientRect().top,h=$('.top').offsetHeight;if(y<h-4)small()?go(s,true):go($('#price'))};
   t.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();pick(tabs[(i+d+tabs.length)%tabs.length].dataset.id,true)}}});
 if(matchMedia('(max-width:860px)').matches)$$('.price').forEach(p=>$$('.grp',p).forEach((g,i)=>{if(i&&$$('.item',p).length>9)g.open=false}));
-/* первый экран: пять кадров, смена каждые 3 секунды; следующий кадр показываем только загруженным */
+/* первый экран: три кадра, смена каждые 3 секунды; следующий кадр показываем только загруженным */
 const cp=$('.cover__p');
 if(!calm)addEventListener('load',()=>{
   cp.append($('template',cp).content);const ps=$$('picture',cp),ok=p=>{const i=$('img',p);return i.complete&&i.naturalWidth};let k=0,seen=true;
   new IntersectionObserver(([e])=>seen=e.isIntersecting).observe(cp);
   setInterval(()=>{const n=ps[(k+1)%ps.length];if(!seen||document.hidden||!ok(n))return;ps.forEach(p=>p.classList.remove('was','new'));ps[k].classList.replace('on','was');n.classList.add('on','new');k=(k+1)%ps.length},3000);
+  cp.addEventListener('animationend',e=>{if(e.animationName==='show')ps.forEach(p=>p.classList.remove('was'))});
 });
 /* лента: движется непрерывно и не останавливается от прокрутки страницы; можно тянуть пальцем или мышью */
 const belt=$('.belt'),tr=$('.belt__t');
